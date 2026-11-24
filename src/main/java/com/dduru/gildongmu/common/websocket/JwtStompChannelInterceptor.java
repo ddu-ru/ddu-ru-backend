@@ -63,6 +63,11 @@ public class JwtStompChannelInterceptor implements ChannelInterceptor {
                     accessor.getCommand(), accessor.getSessionId(), accessor.getDestination());
             throw WebSocketAuthException.unauthenticatedCommand(accessor.getCommand());
         }
+        if (!jwtTokenProvider.isActiveUser(accessor.getUser().getName())) {
+            log.warn("비활성 회원의 WebSocket 요청 차단 - command={}, sessionId={}, userId={}",
+                    accessor.getCommand(), accessor.getSessionId(), accessor.getUser().getName());
+            throw WebSocketAuthException.inactiveUser();
+        }
         return message;
     }
 

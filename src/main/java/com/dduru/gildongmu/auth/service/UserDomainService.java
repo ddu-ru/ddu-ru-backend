@@ -4,6 +4,7 @@ import com.dduru.gildongmu.auth.dto.OauthUserInfo;
 import com.dduru.gildongmu.auth.dto.UserCreationResult;
 import com.dduru.gildongmu.auth.exception.UserNotFoundException;
 import com.dduru.gildongmu.user.domain.User;
+import com.dduru.gildongmu.user.domain.enums.UserStatus;
 import com.dduru.gildongmu.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -22,14 +23,15 @@ public class UserDomainService {
 
     @Transactional(readOnly = true)
     public User getUserOrThrow(Long userId) {
-        return userRepository.findById(userId)
+        return userRepository.findByIdAndStatus(userId, UserStatus.ACTIVE)
                 .orElseThrow(UserNotFoundException::new);
     }
 
     public UserCreationResult findOrCreateUser(OauthUserInfo oauthUserInfo) {
-        return userRepository.findByOauthIdAndOauthType(
+        return userRepository.findByOauthIdAndOauthTypeAndStatus(
                 oauthUserInfo.oauthId(),
-                oauthUserInfo.loginType()
+                oauthUserInfo.loginType(),
+                UserStatus.ACTIVE
         )
         .map(user -> new UserCreationResult(user, false))
         .orElseGet(() -> createUserOrHandleRaceCondition(oauthUserInfo));
