@@ -12,6 +12,6 @@ public record PostSummaryAuthorInfo(
 ) {
     public static PostSummaryAuthorInfo from(User user, boolean isSuperHost) {
         Profile profile = user.getProfile();
-        return new PostSummaryAuthorInfo(profile.getNickname(), isSuperHost);
+        return new PostSummaryAuthorInfo(user.getDisplayName(), isSuperHost);
     }
 }

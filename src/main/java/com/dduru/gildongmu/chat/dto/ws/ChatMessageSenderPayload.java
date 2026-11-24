@@ -23,7 +23,7 @@ public record ChatMessageSenderPayload(
     public static ChatMessageSenderPayload from(User sender, Long hostUserId, ProfileImageResolver profileImageResolver) {
         return new ChatMessageSenderPayload(
                 sender.getId(),
-                sender.getName(),
+                sender.getDisplayName(),
                 ProfileImageInfo.from(sender.getProfile(), profileImageResolver),
                 sender.getId().equals(hostUserId)
         );

@@ -30,7 +30,7 @@ public record ParticipantInfo(
 
         return new ParticipantInfo(
                 user.getId(),
-                profile.getNickname(),
+                user.getDisplayName(),
                 profileImage,
                 isHost,
                 profile.getGender(),

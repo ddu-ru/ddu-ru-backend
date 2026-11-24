@@ -127,4 +127,18 @@ public interface UserApiDocs {
             @Valid TravelPreferenceUpdateRequest request
     );
 
+    @Operation(
+            summary = "회원탈퇴",
+            description = "회원의 개인정보와 인증·알림 데이터를 제거하고 계정을 익명화합니다. " +
+                    "작성 콘텐츠와 운영 이력은 '탈퇴한 사용자'로 보존됩니다. " +
+                    "진행 중이거나 예정된 여정의 호스트인 경우 먼저 여정을 정리해야 합니다.",
+            security = @SecurityRequirement(name = "JWT")
+    )
+    @ApiResponse(responseCode = "204", description = "탈퇴 성공", content = @Content())
+    @ApiErrorResponses({
+            ErrorCode.UNAUTHORIZED,
+            ErrorCode.USER_WITHDRAWAL_ACTIVE_HOST
+    })
+    ResponseEntity<ApiResult<Void>> withdraw(@Parameter(hidden = true) Long userId);
+
 }

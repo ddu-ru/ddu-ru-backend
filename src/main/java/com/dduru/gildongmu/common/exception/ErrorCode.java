@@ -67,6 +67,7 @@ public enum ErrorCode {
     // 사용자 (USER)
     USER_NOT_FOUND(HttpStatus.NOT_FOUND, "사용자를 찾을 수 없습니다."),
     PROFILE_NOT_FOUND(HttpStatus.NOT_FOUND, "해당 유저의 프로필을 찾을 수 없습니다."),
+    USER_WITHDRAWAL_ACTIVE_HOST(HttpStatus.CONFLICT, "진행 중이거나 예정된 여정의 호스트는 회원탈퇴할 수 없습니다."),
 
     // 차단 (BLOCK)
     SELF_BLOCK_NOT_ALLOWED(HttpStatus.BAD_REQUEST, "자기 자신은 차단할 수 없습니다."),
