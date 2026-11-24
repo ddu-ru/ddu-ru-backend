@@ -6,6 +6,7 @@ import com.dduru.gildongmu.post.service.PostQueryService;
 import com.dduru.gildongmu.recommendation.dto.request.TravelPreferenceUpdateRequest;
 import com.dduru.gildongmu.recommendation.service.TravelPreferenceService;
 import com.dduru.gildongmu.user.service.MyPageOverviewQueryService;
+import com.dduru.gildongmu.user.service.UserWithdrawalService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -35,7 +36,8 @@ class TravelPreferencePatchControllerTest {
         mvc = standaloneSetup(new UserController(
                         mock(PostQueryService.class),
                         service,
-                        mock(MyPageOverviewQueryService.class)
+                        mock(MyPageOverviewQueryService.class),
+                        mock(UserWithdrawalService.class)
                 ))
                 .setControllerAdvice(new GlobalExceptionHandler())
                 .setCustomArgumentResolvers(new HandlerMethodArgumentResolver() {
