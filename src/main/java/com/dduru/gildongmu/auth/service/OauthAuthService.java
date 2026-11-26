@@ -11,6 +11,7 @@ import com.dduru.gildongmu.common.jwt.JwtTokenProvider;
 import com.dduru.gildongmu.user.domain.User;
 import com.dduru.gildongmu.user.domain.enums.OauthType;
 import com.dduru.gildongmu.user.domain.enums.Role;
+import io.jsonwebtoken.JwtException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -36,9 +37,10 @@ public class OauthAuthService {
     }
 
     public LoginResponse refreshAccessToken(String refreshToken) {
-        Long userId = jwtTokenProvider.getUserIdFromToken(refreshToken);
+        validateJwtRefreshToken(refreshToken);
+        Long userId = extractUserId(refreshToken);
         User user = userDomainService.getUserOrThrow(userId);
-        validateRefreshTokenForRefresh(userId, refreshToken);
+        validateStoredRefreshToken(userId, refreshToken);
         String newAccessToken = jwtTokenProvider.createToken(user.getId(), user.getRole());
         extendTokenExpirationSafely(userId);
         return LoginResponse.of(newAccessToken, refreshToken, false);
@@ -68,11 +70,6 @@ public class OauthAuthService {
         return new TokenPair(accessToken, refreshToken);
     }
 
-    private void validateRefreshTokenForRefresh(Long userId, String refreshToken) {
-        validateStoredRefreshToken(userId, refreshToken);
-        validateJwtRefreshToken(refreshToken, userId);
-    }
-
     private void validateStoredRefreshToken(Long userId, String refreshToken) {
         try {
             boolean matches = refreshTokenService.validateRefreshToken(userId, refreshToken);
@@ -85,10 +82,18 @@ public class OauthAuthService {
         }
     }
 
-    private void validateJwtRefreshToken(String refreshToken, Long userId) {
+    private void validateJwtRefreshToken(String refreshToken) {
         if (!jwtTokenProvider.validateRefreshToken(refreshToken)) {
-            log.warn("JWT refresh token 검증 실패 - userId: {}", userId);
-            deleteExpiredTokenSafely(userId);
+            log.warn("JWT refresh token 검증 실패");
+            throw new InvalidTokenException();
+        }
+    }
+
+    private Long extractUserId(String refreshToken) {
+        try {
+            return jwtTokenProvider.getUserIdFromToken(refreshToken);
+        } catch (JwtException | IllegalArgumentException e) {
+            log.warn("Refresh token userId 추출 실패", e);
             throw new InvalidTokenException();
         }
     }
@@ -100,14 +105,6 @@ public class OauthAuthService {
         User user = result.user();
         log.info("기존 사용자 로그인 성공 - userId: {}, provider: {}",
                 user.getId(), oauthUserInfo.loginType());
-    }
-
-    private void deleteExpiredTokenSafely(Long userId) {
-        try {
-            refreshTokenService.deleteRefreshToken(userId);
-        } catch (InternalServerException e) {
-            log.warn("만료된 refresh token 삭제 실패 - userId: {}", userId, e);
-        }
     }
 
     private void extendTokenExpirationSafely(Long userId) {
