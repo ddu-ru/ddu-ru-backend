@@ -3,6 +3,7 @@ package com.dduru.gildongmu.common.jwt;
 import com.dduru.gildongmu.common.time.TimeProvider;
 import com.dduru.gildongmu.user.domain.User;
 import com.dduru.gildongmu.user.domain.enums.Role;
+import com.dduru.gildongmu.user.domain.enums.UserStatus;
 import com.dduru.gildongmu.user.repository.UserRepository;
 import io.jsonwebtoken.*;
 import lombok.RequiredArgsConstructor;
@@ -68,15 +69,12 @@ public class JwtTokenProvider {
     }
 
     public Authentication resolveAuthentication(String token, boolean adminApiRequest) {
-        if (adminApiRequest) {
-            return buildAuthenticationFromDatabase(token);
-        }
-        return buildAuthenticationFromJwtRoleOrDatabase(token);
+        return buildAuthenticationFromDatabase(token);
     }
 
     private Authentication buildAuthenticationFromDatabase(String token) {
         Long userId = getUserIdFromToken(token);
-        return userRepository.findById(userId)
+        return userRepository.findByIdAndStatus(userId, UserStatus.ACTIVE)
                 .map(User::getRole)
                 .map(role -> toAuthentication(userId, role))
                 .orElse(null);
@@ -103,6 +101,14 @@ public class JwtTokenProvider {
                 null,
                 Collections.singletonList(new SimpleGrantedAuthority("ROLE_" + role.name()))
         );
+    }
+
+    public boolean isActiveUser(String principalName) {
+        try {
+            return userRepository.existsByIdAndStatus(Long.valueOf(principalName), UserStatus.ACTIVE);
+        } catch (NumberFormatException e) {
+            return false;
+        }
     }
 
     public boolean validateToken(String token) {

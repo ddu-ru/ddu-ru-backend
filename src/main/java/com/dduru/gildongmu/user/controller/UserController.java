@@ -12,6 +12,7 @@ import com.dduru.gildongmu.recommendation.dto.response.TravelPreferenceResponse;
 import com.dduru.gildongmu.recommendation.service.TravelPreferenceService;
 import com.dduru.gildongmu.user.dto.response.MyPageOverviewResponse;
 import com.dduru.gildongmu.user.service.MyPageOverviewQueryService;
+import com.dduru.gildongmu.user.service.UserWithdrawalService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -26,6 +27,7 @@ public class UserController implements UserApiDocs {
     private final PostQueryService postQueryService;
     private final TravelPreferenceService travelPreferenceService;
     private final MyPageOverviewQueryService myPageOverviewQueryService;
+    private final UserWithdrawalService userWithdrawalService;
 
     @Override
     @GetMapping("/overview")
@@ -69,6 +71,13 @@ public class UserController implements UserApiDocs {
             @Valid @RequestBody TravelPreferenceUpdateRequest request
     ) {
         travelPreferenceService.updateTravelPreferences(userId, request);
+        return ResponseEntity.status(HttpStatus.NO_CONTENT).body(ApiResult.noContent());
+    }
+
+    @Override
+    @DeleteMapping
+    public ResponseEntity<ApiResult<Void>> withdraw(@CurrentUser Long userId) {
+        userWithdrawalService.withdraw(userId);
         return ResponseEntity.status(HttpStatus.NO_CONTENT).body(ApiResult.noContent());
     }
 

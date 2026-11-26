@@ -45,6 +45,39 @@ public interface JourneyMemberRepository extends JpaRepository<JourneyMember, Lo
             @Param("userId") Long userId
     );
 
+    @Query("""
+            SELECT COUNT(jm) > 0
+            FROM JourneyMember jm
+            JOIN jm.journey j
+            JOIN j.post p
+            WHERE jm.user.id = :userId
+              AND jm.role = 'HOST'
+              AND jm.status = 'ACTIVE'
+              AND p.isDeleted = false
+              AND p.endDate >= :today
+            """)
+    boolean existsCurrentOrUpcomingActiveHost(
+            @Param("userId") Long userId,
+            @Param("today") LocalDate today
+    );
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("""
+            SELECT jm
+            FROM JourneyMember jm
+            JOIN FETCH jm.journey j
+            JOIN FETCH j.post p
+            WHERE jm.user.id = :userId
+              AND jm.role = 'MEMBER'
+              AND jm.status = 'ACTIVE'
+              AND p.isDeleted = false
+              AND p.endDate >= :today
+            """)
+    List<JourneyMember> findCurrentOrUpcomingActiveMembersForWithdrawal(
+            @Param("userId") Long userId,
+            @Param("today") LocalDate today
+    );
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("""
             SELECT jm

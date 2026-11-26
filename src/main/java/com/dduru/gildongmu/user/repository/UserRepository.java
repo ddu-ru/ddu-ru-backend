@@ -3,6 +3,7 @@ package com.dduru.gildongmu.user.repository;
 import com.dduru.gildongmu.auth.exception.UserNotFoundException;
 import com.dduru.gildongmu.user.domain.User;
 import com.dduru.gildongmu.user.domain.enums.OauthType;
+import com.dduru.gildongmu.user.domain.enums.UserStatus;
 import jakarta.persistence.LockModeType;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -19,6 +20,9 @@ import java.util.Optional;
 @Repository
 public interface UserRepository extends JpaRepository<User, Long> {
     Optional<User> findByOauthIdAndOauthType(String oauthId, OauthType oauthType);
+    Optional<User> findByOauthIdAndOauthTypeAndStatus(String oauthId, OauthType oauthType, UserStatus status);
+    Optional<User> findByIdAndStatus(Long id, UserStatus status);
+    boolean existsByIdAndStatus(Long id, UserStatus status);
     boolean existsByOauthIdAndOauthType(String oauthId, OauthType oauthType);
     boolean existsByEmail(String email);
 
@@ -28,7 +32,7 @@ public interface UserRepository extends JpaRepository<User, Long> {
     )
     Page<User> findAllWithProfile(Pageable pageable);
 
-    @Query("SELECT u FROM User u LEFT JOIN FETCH u.profile WHERE u.id = :id")
+    @Query("SELECT u FROM User u LEFT JOIN FETCH u.profile WHERE u.id = :id AND u.status = 'ACTIVE'")
     Optional<User> findWithProfileById(@Param("id") Long id);
 
     @Query("SELECT u FROM User u LEFT JOIN FETCH u.profile WHERE u.id IN :ids")

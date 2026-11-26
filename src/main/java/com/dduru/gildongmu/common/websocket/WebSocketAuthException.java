@@ -31,6 +31,13 @@ public class WebSocketAuthException extends BusinessException {
         );
     }
 
+    public static WebSocketAuthException inactiveUser() {
+        return new WebSocketAuthException(
+                ErrorCode.UNAUTHORIZED,
+                "비활성 회원의 WebSocket 요청입니다."
+        );
+    }
+
     public static WebSocketAuthException unauthenticatedCommand(StompCommand command) {
         return new WebSocketAuthException(
                 ErrorCode.UNAUTHORIZED,

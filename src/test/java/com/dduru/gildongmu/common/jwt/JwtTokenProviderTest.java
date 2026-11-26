@@ -3,6 +3,10 @@ package com.dduru.gildongmu.common.jwt;
 import com.dduru.gildongmu.common.time.KoreaTime;
 import com.dduru.gildongmu.common.time.TimeProvider;
 import com.dduru.gildongmu.user.repository.UserRepository;
+import com.dduru.gildongmu.user.domain.User;
+import com.dduru.gildongmu.user.domain.enums.OauthType;
+import com.dduru.gildongmu.user.domain.enums.Role;
+import com.dduru.gildongmu.user.domain.enums.UserStatus;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import org.junit.jupiter.api.Test;
@@ -11,9 +15,10 @@ import org.springframework.test.util.ReflectionTestUtils;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.Date;
+import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.*;
 
 class JwtTokenProviderTest {
 
@@ -64,6 +69,33 @@ class JwtTokenProviderTest {
         assertThat(claims.getSubject()).isEqualTo("01099998888");
         assertThat(claims.get("phone_number", String.class)).isEqualTo("01099998888");
         assertThat(claims.get("type", String.class)).isEqualTo("verification");
+    }
+
+    @Test
+    void 활성_회원만_accessToken_인증을_생성한다() {
+        UserRepository repository = mock(UserRepository.class);
+        JwtTokenProvider provider = new JwtTokenProvider(repository, new TimeProvider(Clock.systemUTC()));
+        ReflectionTestUtils.setField(provider, "jwtSecret", SECRET);
+        ReflectionTestUtils.setField(provider, "jwtExpirationMs", ACCESS_EXPIRATION_MS);
+        User activeUser = User.builder()
+                .email("user@example.com")
+                .name("사용자")
+                .oauthId("oauth")
+                .oauthType(OauthType.KAKAO)
+                .role(Role.USER)
+                .build();
+        ReflectionTestUtils.setField(activeUser, "id", 42L);
+        when(repository.findByIdAndStatus(42L, UserStatus.ACTIVE)).thenReturn(Optional.of(activeUser));
+
+        String token = provider.createToken(42L, Role.USER);
+
+        assertThat(provider.resolveAuthentication(token, false)).isNotNull();
+        when(repository.findByIdAndStatus(42L, UserStatus.ACTIVE)).thenReturn(Optional.empty());
+        assertThat(provider.resolveAuthentication(token, false)).isNull();
+
+        when(repository.existsByIdAndStatus(42L, UserStatus.ACTIVE)).thenReturn(true);
+        assertThat(provider.isActiveUser("42")).isTrue();
+        assertThat(provider.isActiveUser("잘못된-ID")).isFalse();
     }
 
     private Claims parseClaims(String token) {

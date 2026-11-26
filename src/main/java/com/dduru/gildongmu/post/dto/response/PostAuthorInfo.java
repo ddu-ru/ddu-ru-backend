@@ -28,7 +28,7 @@ public record PostAuthorInfo(
         Profile profile = user.getProfile();
         return new PostAuthorInfo(
                 user.getId(),
-                profile.getNickname(),
+                user.getDisplayName(),
                 ProfileImageInfo.from(profile, profileImageResolver),
                 profile.getGender(),
                 AgeGroupCalculator.toAgeGroup(profile.getBirthday(), today),

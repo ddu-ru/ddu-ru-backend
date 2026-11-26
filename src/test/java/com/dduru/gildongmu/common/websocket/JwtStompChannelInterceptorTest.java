@@ -84,6 +84,28 @@ class JwtStompChannelInterceptorTest {
                 .hasMessage("인증되지 않은 WebSocket SEND 요청입니다.");
     }
 
+    @Test
+    @DisplayName("탈퇴한 회원의 기존 WebSocket SEND 요청은 차단한다")
+    void preSend_sendByWithdrawnUser_throwsUnauthorized() {
+        Principal principal = () -> "1";
+        Message<byte[]> message = stompMessage(StompCommand.SEND, null, null, principal);
+        when(jwtTokenProvider.isActiveUser("1")).thenReturn(false);
+
+        assertThatThrownBy(() -> interceptor.preSend(message, mock(MessageChannel.class)))
+                .isInstanceOf(WebSocketAuthException.class)
+                .hasMessage("비활성 회원의 WebSocket 요청입니다.");
+    }
+
+    @Test
+    @DisplayName("활성 회원의 기존 WebSocket SEND 요청은 통과시킨다")
+    void preSend_sendByActiveUser_passes() {
+        Principal principal = () -> "1";
+        Message<byte[]> message = stompMessage(StompCommand.SEND, null, null, principal);
+        when(jwtTokenProvider.isActiveUser("1")).thenReturn(true);
+
+        assertThat(interceptor.preSend(message, mock(MessageChannel.class))).isSameAs(message);
+    }
+
     private static Message<byte[]> stompMessage(
             StompCommand command,
             String headerName,

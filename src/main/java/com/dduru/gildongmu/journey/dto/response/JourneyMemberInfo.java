@@ -33,7 +33,7 @@ public record JourneyMemberInfo(
         Profile profile = user.getProfile();
         return new JourneyMemberInfo(
                 user.getId(),
-                profile.getNickname(),
+                user.getDisplayName(),
                 ProfileImageInfo.from(profile, resolver),
                 member.isHost(),
                 profile.getGender(),

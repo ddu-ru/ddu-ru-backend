@@ -10,6 +10,7 @@ import com.dduru.gildongmu.profile.domain.Profile;
 import com.dduru.gildongmu.profile.repository.ProfileRepository;
 import com.dduru.gildongmu.user.domain.User;
 import com.dduru.gildongmu.user.domain.enums.Role;
+import com.dduru.gildongmu.user.domain.enums.UserStatus;
 import com.dduru.gildongmu.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -51,9 +52,10 @@ public class UserCreationService {
     }
 
     private Optional<UserCreationResult> findExistingUserByOauthId(OauthUserInfo oauthUserInfo) {
-        return userRepository.findByOauthIdAndOauthType(
+        return userRepository.findByOauthIdAndOauthTypeAndStatus(
                 oauthUserInfo.oauthId(),
-                oauthUserInfo.loginType()
+                oauthUserInfo.loginType(),
+                UserStatus.ACTIVE
         )
         .map(user -> new UserCreationResult(user, false));
     }

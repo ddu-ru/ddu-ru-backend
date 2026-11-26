@@ -6,6 +6,7 @@ import com.dduru.gildongmu.auth.exception.DuplicateEmailException;
 import com.dduru.gildongmu.auth.exception.UserNotFoundException;
 import com.dduru.gildongmu.user.domain.User;
 import com.dduru.gildongmu.user.domain.enums.OauthType;
+import com.dduru.gildongmu.user.domain.enums.UserStatus;
 import com.dduru.gildongmu.user.repository.UserRepository;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -50,7 +51,7 @@ class UserDomainServiceTest {
                 .build();
         ReflectionTestUtils.setField(user, "id", userId);
 
-        when(userRepository.findById(userId)).thenReturn(Optional.of(user));
+        when(userRepository.findByIdAndStatus(userId, UserStatus.ACTIVE)).thenReturn(Optional.of(user));
 
         // when
         User result = userDomainService.getUserOrThrow(userId);
@@ -59,7 +60,7 @@ class UserDomainServiceTest {
         assertThat(result).isNotNull();
         assertThat(result.getId()).isEqualTo(userId);
         assertThat(result.getEmail()).isEqualTo("test@example.com");
-        verify(userRepository).findById(userId);
+        verify(userRepository).findByIdAndStatus(userId, UserStatus.ACTIVE);
     }
 
     @Test
@@ -67,13 +68,13 @@ class UserDomainServiceTest {
     void getUserOrThrow_throwsUserNotFoundException_whenMissing() {
         // given
         Long userId = 999L;
-        when(userRepository.findById(userId)).thenReturn(Optional.empty());
+        when(userRepository.findByIdAndStatus(userId, UserStatus.ACTIVE)).thenReturn(Optional.empty());
 
         // when & then
         assertThatThrownBy(() -> userDomainService.getUserOrThrow(userId))
                 .isInstanceOf(UserNotFoundException.class);
 
-        verify(userRepository).findById(userId);
+        verify(userRepository).findByIdAndStatus(userId, UserStatus.ACTIVE);
     }
 
     @Test
@@ -95,7 +96,7 @@ class UserDomainServiceTest {
                 .build();
         ReflectionTestUtils.setField(existingUser, "id", 1L);
 
-        when(userRepository.findByOauthIdAndOauthType("oauth-123", OauthType.KAKAO))
+        when(userRepository.findByOauthIdAndOauthTypeAndStatus("oauth-123", OauthType.KAKAO, UserStatus.ACTIVE))
                 .thenReturn(Optional.of(existingUser));
 
         // when
@@ -106,7 +107,7 @@ class UserDomainServiceTest {
         assertThat(result.isNewUser()).isFalse();
         assertThat(result.user().getId()).isEqualTo(1L);
         assertThat(result.user().getEmail()).isEqualTo("existing@example.com");
-        verify(userRepository).findByOauthIdAndOauthType("oauth-123", OauthType.KAKAO);
+        verify(userRepository).findByOauthIdAndOauthTypeAndStatus("oauth-123", OauthType.KAKAO, UserStatus.ACTIVE);
         verify(userCreationService, never()).createNewUser(any(OauthUserInfo.class));
     }
 
@@ -131,7 +132,7 @@ class UserDomainServiceTest {
 
         UserCreationResult creationResult = new UserCreationResult(savedUser, true);
 
-        when(userRepository.findByOauthIdAndOauthType("new-oauth-456", OauthType.GOOGLE))
+        when(userRepository.findByOauthIdAndOauthTypeAndStatus("new-oauth-456", OauthType.GOOGLE, UserStatus.ACTIVE))
                 .thenReturn(Optional.empty());
         when(userCreationService.createNewUser(oauthUserInfo)).thenReturn(creationResult);
 
@@ -143,7 +144,7 @@ class UserDomainServiceTest {
         assertThat(result.isNewUser()).isTrue();
         assertThat(result.user().getId()).isEqualTo(2L);
         assertThat(result.user().getEmail()).isEqualTo("new@example.com");
-        verify(userRepository).findByOauthIdAndOauthType("new-oauth-456", OauthType.GOOGLE);
+        verify(userRepository).findByOauthIdAndOauthTypeAndStatus("new-oauth-456", OauthType.GOOGLE, UserStatus.ACTIVE);
         verify(userCreationService).createNewUser(oauthUserInfo);
     }
 
@@ -158,7 +159,7 @@ class UserDomainServiceTest {
                 .loginType(OauthType.KAKAO)
                 .build();
 
-        when(userRepository.findByOauthIdAndOauthType("other-oauth-789", OauthType.KAKAO))
+        when(userRepository.findByOauthIdAndOauthTypeAndStatus("other-oauth-789", OauthType.KAKAO, UserStatus.ACTIVE))
                 .thenReturn(Optional.empty());
         when(userCreationService.createNewUser(oauthUserInfo))
                 .thenThrow(new DuplicateEmailException());
@@ -167,7 +168,7 @@ class UserDomainServiceTest {
         assertThatThrownBy(() -> userDomainService.findOrCreateUser(oauthUserInfo))
                 .isInstanceOf(DuplicateEmailException.class);
 
-        verify(userRepository).findByOauthIdAndOauthType("other-oauth-789", OauthType.KAKAO);
+        verify(userRepository).findByOauthIdAndOauthTypeAndStatus("other-oauth-789", OauthType.KAKAO, UserStatus.ACTIVE);
         verify(userCreationService).createNewUser(oauthUserInfo);
         verify(userCreationService, never()).findExistingUserOrThrow(any(OauthUserInfo.class));
     }

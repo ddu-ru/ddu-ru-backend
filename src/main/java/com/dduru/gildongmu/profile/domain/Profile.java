@@ -110,6 +110,18 @@ public class Profile extends BaseTimeEntity {
         this.avatar = avatar;
     }
 
+    public void anonymize() {
+        this.nickname = null;
+        this.gender = null;
+        this.phoneNumber = null;
+        this.birthday = null;
+        this.avatar = null;
+        this.bgColor = null;
+        this.uploadedImageUrl = null;
+        this.profileImageType = ProfileImageType.DEFAULT;
+        this.bio = null;
+    }
+
     public void updateNickname(String nickname) {
         validateNickname(nickname);
         this.nickname = nickname;
