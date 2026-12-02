@@ -28,11 +28,26 @@ public class Destination {
     @Column(length = 500)
     private String image;
 
+    @Column(name = "is_active", nullable = false)
+    private boolean active = true;
+
     @Builder
     public Destination(String countryCode, String countryName, String city, String image) {
         this.countryCode = countryCode;
         this.countryName = countryName;
         this.city = city;
         this.image = image;
+        this.active = true;
+    }
+
+    public void update(String countryCode, String countryName, String city, String image) {
+        this.countryCode = countryCode;
+        this.countryName = countryName;
+        this.city = city;
+        this.image = image;
+    }
+
+    public void deactivate() {
+        this.active = false;
     }
 }

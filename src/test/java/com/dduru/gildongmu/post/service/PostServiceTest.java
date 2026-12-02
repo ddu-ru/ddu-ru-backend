@@ -682,7 +682,7 @@ class PostServiceTest {
 
     private void givenCreateContext(Long userId, Long destinationId, User user, Destination destination) {
         when(userRepository.getByIdOrThrow(userId)).thenReturn(user);
-        when(destinationRepository.getByIdOrThrow(destinationId)).thenReturn(destination);
+        when(destinationRepository.getActiveByIdOrThrow(destinationId)).thenReturn(destination);
     }
 
     private User createUser(Long userId, String name) {

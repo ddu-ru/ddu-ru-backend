@@ -1,6 +1,8 @@
 package com.dduru.gildongmu.s3.enums;
 
 public enum S3ImageDirectory {
+    AVATARS("avatar"),
+    DESTINATIONS("destinations"),
     INQUIRIES("inquiries"),
     POSTS("posts"),
     PROFILES("profiles"),

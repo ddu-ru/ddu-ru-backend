@@ -55,14 +55,14 @@ class DestinationServiceTest {
         when(destinationRepository.findPopularDestinationIds(any())).thenReturn(List.of());
         Destination jeju = Destination.builder().countryCode("KR").countryName("대한민국").city("제주도").build();
         Destination busan = Destination.builder().countryCode("KR").countryName("대한민국").city("부산").build();
-        when(destinationRepository.findByCityIn(FALLBACK_CITY_NAMES)).thenReturn(List.of(busan, jeju));
+        when(destinationRepository.findByCityInAndActiveTrue(FALLBACK_CITY_NAMES)).thenReturn(List.of(busan, jeju));
 
         List<DestinationInfo> result = destinationService.getPopularDestinations();
 
         assertThat(result).hasSize(2);
         assertThat(result.get(0).city()).isEqualTo("제주도");
         assertThat(result.get(1).city()).isEqualTo("부산");
-        verify(destinationRepository).findByCityIn(FALLBACK_CITY_NAMES);
+        verify(destinationRepository).findByCityInAndActiveTrue(FALLBACK_CITY_NAMES);
     }
 
     @DisplayName("최근 30일 집계가 있으면 점수 순 상위 10개 여행지를 반환한다")
@@ -89,7 +89,7 @@ class DestinationServiceTest {
     void searchDestinations_emptyOrBlankKeyword_returnsPopularDestinations() {
         when(destinationRepository.findPopularDestinationIds(any())).thenReturn(List.of());
         Destination jeju = Destination.builder().countryCode("KR").countryName("대한민국").city("제주도").build();
-        when(destinationRepository.findByCityIn(FALLBACK_CITY_NAMES)).thenReturn(List.of(jeju));
+        when(destinationRepository.findByCityInAndActiveTrue(FALLBACK_CITY_NAMES)).thenReturn(List.of(jeju));
 
         List<DestinationInfo> resultEmpty = destinationService.searchDestinations("");
         List<DestinationInfo> resultBlank = destinationService.searchDestinations("   ");

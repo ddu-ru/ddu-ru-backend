@@ -90,6 +90,13 @@ public enum ErrorCode {
 
     // 여행지 (DESTINATION)
     DESTINATION_NOT_FOUND(HttpStatus.NOT_FOUND, "여행지를 찾을 수 없습니다."),
+    DUPLICATE_DESTINATION(HttpStatus.CONFLICT, "동일한 국가와 도시의 여행지가 이미 존재합니다."),
+    INACTIVE_DESTINATION(HttpStatus.BAD_REQUEST, "비활성화된 여행지는 새로 선택할 수 없습니다."),
+
+    // 관리자 기준 데이터 (ADMIN REFERENCE DATA)
+    DUPLICATE_BG_COLOR(HttpStatus.CONFLICT, "이미 등록된 배경색입니다."),
+    INVALID_BG_COLOR(HttpStatus.BAD_REQUEST, "배경색은 0xAARRGGBB 형식이어야 합니다."),
+    INVALID_BG_COLOR_ORDER(HttpStatus.BAD_REQUEST, "배경색 노출 순서 목록이 올바르지 않습니다."),
 
     // 참여신청 (PARTICIPATION)
     PARTICIPATION_NOT_FOUND(HttpStatus.NOT_FOUND, "참여신청을 찾을 수 없습니다."),

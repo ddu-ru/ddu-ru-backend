@@ -2,6 +2,7 @@ package com.dduru.gildongmu.admin.user.controller;
 
 import com.dduru.gildongmu.admin.user.dto.response.AdminUserDetailResponse;
 import com.dduru.gildongmu.admin.user.dto.response.AdminUserListResponse;
+import com.dduru.gildongmu.admin.user.dto.response.AdminSurveyResultResponse;
 import com.dduru.gildongmu.common.annotation.ApiErrorResponses;
 import com.dduru.gildongmu.common.dto.ApiResult;
 import com.dduru.gildongmu.common.exception.ErrorCode;
@@ -38,6 +39,14 @@ public interface AdminUserApiDocs {
             ErrorCode.ACCESS_DENIED
     })
     ResponseEntity<ApiResult<AdminUserDetailResponse>> getUser(
+            @Parameter(description = "사용자 ID") Long userId
+    );
+
+    @Operation(summary = "사용자 성향 테스트 결과 조회", description = "원본 답변과 계산 결과를 조회하며 미완료 상태는 result가 null입니다.")
+    @ApiResponse(responseCode = "200", description = "사용자 성향 테스트 결과 조회 성공")
+    @ApiErrorResponses({ErrorCode.USER_NOT_FOUND, ErrorCode.SURVEY_RESULT_NOT_FOUND,
+            ErrorCode.UNAUTHORIZED, ErrorCode.ACCESS_DENIED})
+    ResponseEntity<ApiResult<AdminSurveyResultResponse>> getSurveyResult(
             @Parameter(description = "사용자 ID") Long userId
     );
 }

@@ -72,7 +72,7 @@ public class PostService {
         Post.validatePreferredAge(request.isAgeAny(), request.minAge(), request.maxAge());
 
         User user = userRepository.getByIdOrThrow(userId);
-        Destination destination = destinationRepository.getByIdOrThrow(request.destinationId());
+        Destination destination = destinationRepository.getActiveByIdOrThrow(request.destinationId());
 
         Post post = createPost(user, destination, request);
         Post savedPost = postRepository.save(post);
@@ -220,7 +220,7 @@ public class PostService {
         if (request.destinationId() == null) {
             return null;
         }
-        return destinationRepository.getByIdOrThrow(request.destinationId());
+        return destinationRepository.getActiveByIdOrThrow(request.destinationId());
     }
 
     private Post createPost(User user, Destination destination, PostCreateRequest request) {

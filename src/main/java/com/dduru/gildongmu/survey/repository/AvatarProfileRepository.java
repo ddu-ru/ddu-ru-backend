@@ -10,6 +10,11 @@ import java.util.Optional;
 public interface AvatarProfileRepository extends JpaRepository<AvatarProfile, Long> {
     Optional<AvatarProfile> findByAvatarType(AvatarType avatarType);
 
+    default AvatarProfile getByAvatarTypeOrThrow(AvatarType avatarType) {
+        return findByAvatarType(avatarType)
+                .orElseThrow(AvatarProfileNotFoundException::new);
+    }
+
     default AvatarProfile getByIdOrThrow(Long id) {
         return findById(id)
                 .orElseThrow(AvatarProfileNotFoundException::new);

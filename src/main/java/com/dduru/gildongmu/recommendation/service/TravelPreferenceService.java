@@ -114,7 +114,7 @@ public class TravelPreferenceService {
                 .distinct()
                 .toList();
 
-        Map<Long, Destination> destinationById = destinationRepository.findAllById(cityDestinationIds).stream()
+        Map<Long, Destination> destinationById = destinationRepository.findAllByIdInAndActiveTrue(cityDestinationIds).stream()
                 .collect(Collectors.toMap(Destination::getId, destination -> destination));
 
         validateDestinationInputs(destinationPreferenceRequests, destinationById);
@@ -172,7 +172,7 @@ public class TravelPreferenceService {
                 .collect(Collectors.toSet());
 
         if (!requestedCountryCodes.isEmpty()) {
-            Set<String> existingCountryCodes = destinationRepository.findByCountryCodeIn(requestedCountryCodes).stream()
+            Set<String> existingCountryCodes = destinationRepository.findByCountryCodeInAndActiveTrue(requestedCountryCodes).stream()
                     .map(Destination::getCountryCode)
                     .collect(Collectors.toSet());
             if (!existingCountryCodes.containsAll(requestedCountryCodes)) {

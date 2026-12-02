@@ -29,6 +29,8 @@ public interface ProfileRepository extends JpaRepository<Profile, Long> {
     
     boolean existsByPhoneNumber(String phoneNumber);
 
+    long countByBgColor_Id(Long bgColorId);
+
     @Query("SELECT p.birthday FROM Profile p WHERE p.user.id = :userId")
     Optional<LocalDate> findBirthdayByUserId(@Param("userId") Long userId);
 }
