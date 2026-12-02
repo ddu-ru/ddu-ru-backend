@@ -43,7 +43,9 @@ public interface AdminUserApiDocs {
     );
 
     @Operation(summary = "사용자 성향 테스트 결과 조회", description = "원본 답변과 계산 결과를 조회하며 미완료 상태는 result가 null입니다.")
-    @ApiErrorResponses({ErrorCode.USER_NOT_FOUND, ErrorCode.SURVEY_RESULT_NOT_FOUND})
+    @ApiResponse(responseCode = "200", description = "사용자 성향 테스트 결과 조회 성공")
+    @ApiErrorResponses({ErrorCode.USER_NOT_FOUND, ErrorCode.SURVEY_RESULT_NOT_FOUND,
+            ErrorCode.UNAUTHORIZED, ErrorCode.ACCESS_DENIED})
     ResponseEntity<ApiResult<AdminSurveyResultResponse>> getSurveyResult(
             @Parameter(description = "사용자 ID") Long userId
     );

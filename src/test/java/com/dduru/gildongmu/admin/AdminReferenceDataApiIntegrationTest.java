@@ -90,6 +90,10 @@ class AdminReferenceDataApiIntegrationTest {
                 .andExpect(jsonPath("$.paths['/api/v1/admin/avatar-profiles'].get").exists())
                 .andExpect(jsonPath("$.paths['/api/v1/admin/avatar-profiles/{avatarType}'].patch").exists())
                 .andExpect(jsonPath("$.paths['/api/v1/admin/destinations'].post").exists())
+                .andExpect(jsonPath("$.paths['/api/v1/admin/destinations'].post.responses['201']").exists())
+                .andExpect(jsonPath("$.paths['/api/v1/admin/destinations'].post.responses['401']").exists())
+                .andExpect(jsonPath("$.paths['/api/v1/admin/destinations'].post.responses['403']").exists())
+                .andExpect(jsonPath("$.paths['/api/v1/admin/destinations/{destinationId}'].delete.responses['204']").exists())
                 .andExpect(jsonPath("$.paths['/api/v1/admin/bg-colors/display-orders'].patch").exists())
                 .andExpect(jsonPath("$.paths['/api/v1/admin/survey-questions'].get").exists())
                 .andExpect(jsonPath("$.paths['/api/v1/admin/users/{userId}/survey-result'].get").exists());
