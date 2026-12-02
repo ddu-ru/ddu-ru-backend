@@ -90,6 +90,7 @@ public enum ErrorCode {
 
     // 여행지 (DESTINATION)
     DESTINATION_NOT_FOUND(HttpStatus.NOT_FOUND, "여행지를 찾을 수 없습니다."),
+    INACTIVE_DESTINATION(HttpStatus.BAD_REQUEST, "비활성화된 여행지는 새로 선택할 수 없습니다."),
 
     // 참여신청 (PARTICIPATION)
     PARTICIPATION_NOT_FOUND(HttpStatus.NOT_FOUND, "참여신청을 찾을 수 없습니다."),

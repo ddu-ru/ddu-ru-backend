@@ -22,7 +22,7 @@ public class DestinationRepositoryImpl implements DestinationRepositoryCustom {
     public List<Destination> searchByKeyword(String keyword) {
         return queryFactory
                 .selectFrom(destination)
-                .where(keywordCondition(keyword))
+                .where(destination.active.isTrue(), keywordCondition(keyword))
                 .orderBy(destination.city.asc())
                 .limit(SEARCH_RESULT_MAX_SIZE)
                 .fetch();

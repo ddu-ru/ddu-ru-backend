@@ -40,7 +40,7 @@ public class DestinationService {
         List<Long> ids = destinationRepository.findPopularDestinationIds(since);
 
         if (ids.isEmpty()) {
-            List<Destination> fallback = destinationRepository.findByCityIn(FALLBACK_CITY_NAMES);
+            List<Destination> fallback = destinationRepository.findByCityInAndActiveTrue(FALLBACK_CITY_NAMES);
             return fallback.stream()
                     .sorted(Comparator.comparingInt(d -> FALLBACK_CITY_NAMES.indexOf(d.getCity())))
                     .map(DestinationInfo::from)
