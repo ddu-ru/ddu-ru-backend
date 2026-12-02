@@ -40,6 +40,13 @@ public class Destination {
         this.active = true;
     }
 
+    public void update(String countryCode, String countryName, String city, String image) {
+        this.countryCode = countryCode;
+        this.countryName = countryName;
+        this.city = city;
+        this.image = image;
+    }
+
     public void deactivate() {
         this.active = false;
     }
