@@ -16,6 +16,6 @@ public record AdminSurveyQuestionResponse(
         AdminSurveyAxis axis,
         List<Option> options
 ) {
-    public record Option(int displayOrder, int code, String icon, String text) {
+    public record Option(int displayOrder, int code, String icon, String imageUrl, String text) {
     }
 }

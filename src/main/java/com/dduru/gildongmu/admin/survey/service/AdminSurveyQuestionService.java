@@ -39,7 +39,7 @@ public class AdminSurveyQuestionService {
         List<AdminSurveyQuestionResponse.Option> options = optionsByQuestion
                 .getOrDefault(question.getQuestionId(), List.of()).stream()
                 .map(option -> new AdminSurveyQuestionResponse.Option(
-                        option.getDisplayOrder(), option.getCode(), option.getIcon(), option.getText()))
+                        option.getDisplayOrder(), option.getCode(), option.getIcon(), option.getImageUrl(), option.getText()))
                 .toList();
         return new AdminSurveyQuestionResponse(
                 question.getQuestionId(), question.getDisplayOrder(), question.getQuestionText(), question.getImageUrl(),

@@ -33,15 +33,19 @@ public class SurveyQuestionOption extends BaseTimeEntity {
     @Column(name = "icon", length = 50)
     private String icon;
 
+    @Column(name = "image_url", length = 500)
+    private String imageUrl;
+
     @Column(name = "text", nullable = false, length = 255)
     private String text;
 
     @Builder
-    public SurveyQuestionOption(SurveyQuestion question, int displayOrder, int code, String icon, String text) {
+    public SurveyQuestionOption(SurveyQuestion question, int displayOrder, int code, String icon, String imageUrl, String text) {
         this.question = question;
         this.displayOrder = displayOrder;
         this.code = code;
         this.icon = icon;
+        this.imageUrl = imageUrl;
         this.text = text;
     }
 
@@ -51,6 +55,7 @@ public class SurveyQuestionOption extends BaseTimeEntity {
                 .displayOrder(displayOrder)
                 .code(code)
                 .icon(icon)
+                .imageUrl(null)
                 .text(text)
                 .build();
     }
