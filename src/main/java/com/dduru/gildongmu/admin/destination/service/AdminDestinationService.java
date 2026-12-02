@@ -4,9 +4,11 @@ import com.dduru.gildongmu.admin.audit.service.AdminAuditService;
 import com.dduru.gildongmu.admin.destination.dto.AdminDestinationListResponse;
 import com.dduru.gildongmu.admin.destination.dto.AdminDestinationRequest;
 import com.dduru.gildongmu.admin.destination.dto.AdminDestinationResponse;
+import com.dduru.gildongmu.common.validation.S3ImageUrlValidator;
 import com.dduru.gildongmu.destination.domain.Destination;
 import com.dduru.gildongmu.destination.exception.DuplicateDestinationException;
 import com.dduru.gildongmu.destination.repository.DestinationRepository;
+import com.dduru.gildongmu.s3.enums.S3ImageDirectory;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -22,6 +24,7 @@ public class AdminDestinationService {
 
     private final DestinationRepository repository;
     private final AdminAuditService auditService;
+    private final S3ImageUrlValidator imageUrlValidator;
 
     public AdminDestinationListResponse findAll(String keyword, Boolean active, Pageable pageable) {
         String normalizedKeyword = StringUtils.hasText(keyword) ? keyword.strip() : null;
@@ -80,6 +83,8 @@ public class AdminDestinationService {
     }
 
     private String normalizeImage(String imageUrl) {
-        return StringUtils.hasText(imageUrl) ? imageUrl.strip() : null;
+        return StringUtils.hasText(imageUrl)
+                ? imageUrlValidator.validateAndNormalize(imageUrl, S3ImageDirectory.DESTINATIONS, 500)
+                : null;
     }
 }

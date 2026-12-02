@@ -4,6 +4,8 @@ import com.dduru.gildongmu.admin.audit.service.AdminAuditService;
 import com.dduru.gildongmu.admin.avatar.dto.AdminAvatarProfileResponse;
 import com.dduru.gildongmu.admin.avatar.dto.AdminAvatarProfileUpdateRequest;
 import com.dduru.gildongmu.common.util.JsonConverter;
+import com.dduru.gildongmu.common.validation.S3ImageUrlValidator;
+import com.dduru.gildongmu.s3.enums.S3ImageDirectory;
 import com.dduru.gildongmu.survey.domain.AvatarProfile;
 import com.dduru.gildongmu.survey.domain.enums.AvatarType;
 import com.dduru.gildongmu.survey.repository.AvatarProfileRepository;
@@ -23,6 +25,7 @@ public class AdminAvatarProfileService {
     private final AvatarProfileRepository repository;
     private final JsonConverter jsonConverter;
     private final AdminAuditService auditService;
+    private final S3ImageUrlValidator imageUrlValidator;
 
     public List<AdminAvatarProfileResponse> findAll() {
         return repository.findAll().stream()
@@ -48,7 +51,7 @@ public class AdminAvatarProfileService {
                 request.descriptionLine1().strip(),
                 request.descriptionLine2().strip(),
                 request.descriptionLine3().strip(),
-                request.imageUrl().strip(),
+                imageUrlValidator.validateAndNormalize(request.imageUrl(), S3ImageDirectory.AVATARS, 500),
                 jsonConverter.convertTagListToJson(request.tags())
         );
 

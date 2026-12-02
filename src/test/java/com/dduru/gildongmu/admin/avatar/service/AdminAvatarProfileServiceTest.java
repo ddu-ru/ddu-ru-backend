@@ -3,6 +3,8 @@ package com.dduru.gildongmu.admin.avatar.service;
 import com.dduru.gildongmu.admin.audit.service.AdminAuditService;
 import com.dduru.gildongmu.admin.avatar.dto.AdminAvatarProfileUpdateRequest;
 import com.dduru.gildongmu.common.util.JsonConverter;
+import com.dduru.gildongmu.common.validation.S3ImageUrlValidator;
+import com.dduru.gildongmu.s3.enums.S3ImageDirectory;
 import com.dduru.gildongmu.survey.domain.AvatarProfile;
 import com.dduru.gildongmu.survey.domain.enums.AvatarType;
 import com.dduru.gildongmu.survey.repository.AvatarProfileRepository;
@@ -25,6 +27,7 @@ class AdminAvatarProfileServiceTest {
     @Mock AvatarProfileRepository repository;
     @Mock JsonConverter jsonConverter;
     @Mock AdminAuditService auditService;
+    @Mock S3ImageUrlValidator imageUrlValidator;
     @InjectMocks AdminAvatarProfileService service;
 
     @Test
@@ -38,6 +41,8 @@ class AdminAvatarProfileServiceTest {
         when(jsonConverter.convertJsonToList("[\"기존\"]")).thenReturn(List.of("기존"));
         when(jsonConverter.convertTagListToJson(List.of("차분", "계획"))).thenReturn("[\"차분\",\"계획\"]");
         when(jsonConverter.convertJsonToList("[\"차분\",\"계획\"]")).thenReturn(List.of("차분", "계획"));
+        when(imageUrlValidator.validateAndNormalize("https://new", S3ImageDirectory.AVATARS, 500))
+                .thenReturn("https://new");
 
         var result = service.update(AvatarType.TTUR_POGUN, 9L,
                 new AdminAvatarProfileUpdateRequest("새 이름", "새 말풍선", "가", "나", "다",
@@ -45,6 +50,7 @@ class AdminAvatarProfileServiceTest {
 
         assertThat(result.avatarType()).isEqualTo(AvatarType.TTUR_POGUN);
         assertThat(result.displayName()).isEqualTo("새 이름");
+        assertThat(result.imageUrl()).isEqualTo("https://new");
         assertThat(result.tags()).containsExactly("차분", "계획");
         verify(auditService).record(org.mockito.ArgumentMatchers.eq(9L), org.mockito.ArgumentMatchers.eq("UPDATE"),
                 org.mockito.ArgumentMatchers.eq("AVATAR_PROFILE"), org.mockito.ArgumentMatchers.eq(1L),
