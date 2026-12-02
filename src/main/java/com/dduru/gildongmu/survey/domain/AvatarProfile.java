@@ -63,4 +63,22 @@ public class AvatarProfile extends BaseTimeEntity {
         this.imageUrl = imageUrl;
         this.tags = tags;
     }
+
+    public void updateDisplayInfo(
+            String displayName,
+            String speechBubbleText,
+            String descriptionLine1,
+            String descriptionLine2,
+            String descriptionLine3,
+            String imageUrl,
+            String tags
+    ) {
+        this.displayName = displayName;
+        this.speechBubbleText = speechBubbleText;
+        this.descriptionLine1 = descriptionLine1;
+        this.descriptionLine2 = descriptionLine2;
+        this.descriptionLine3 = descriptionLine3;
+        this.imageUrl = imageUrl;
+        this.tags = tags;
+    }
 }
