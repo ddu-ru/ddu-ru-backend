@@ -28,4 +28,12 @@ public class BgColor extends BaseTimeEntity {
         this.hexCode = hexCode;
         this.displayOrder = displayOrder != null ? displayOrder : 0;
     }
+
+    public void updateHexCode(String hexCode) {
+        this.hexCode = hexCode;
+    }
+
+    public void updateDisplayOrder(int displayOrder) {
+        this.displayOrder = displayOrder;
+    }
 }
