@@ -11,6 +11,7 @@
 | 날짜 | 제목 | 작성자 |
 |---|---|:---:|
 | 2026-10-27 | [MySQL 동시성 정합성 검증](./2026-10-27-mysql-concurrency-verification.md) | shinheekim |
+| 2026-12-11 | [슈퍼호스트 티켓 동시 적용 데드락](./2026-12-11-superhost-ticket-deadlock.md) | shinheekim |
 
 ---
 
