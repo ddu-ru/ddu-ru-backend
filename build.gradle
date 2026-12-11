@@ -44,6 +44,7 @@ dependencies {
 
 	// Health Check
 	implementation 'org.springframework.boot:spring-boot-starter-actuator'
+	runtimeOnly 'io.micrometer:micrometer-registry-prometheus'
 
 	//security
 	implementation 'org.springframework.boot:spring-boot-starter-webflux'
