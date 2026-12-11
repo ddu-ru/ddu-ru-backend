@@ -22,6 +22,16 @@ public enum ErrorCode {
     METHOD_NOT_ALLOWED(HttpStatus.METHOD_NOT_ALLOWED, "지원하지 않는 HTTP 메서드입니다."),
     UNSUPPORTED_MEDIA_TYPE(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "지원하지 않는 Content-Type입니다."),
 
+    // 공식 테마 동행
+    OFFICIAL_THEME_EVENT_NOT_FOUND(HttpStatus.NOT_FOUND, "공식 테마 행사를 찾을 수 없습니다."),
+    OFFICIAL_THEME_INVALID_SCHEDULE(HttpStatus.BAD_REQUEST, "신청 및 행사 일정의 순서를 확인해주세요."),
+    OFFICIAL_THEME_EVENT_PUBLISHED(HttpStatus.CONFLICT, "공개된 공식 테마 행사의 초안은 수정할 수 없습니다."),
+    OFFICIAL_THEME_NOT_OPEN(HttpStatus.CONFLICT, "아직 참가권 신청이 시작되지 않았습니다."),
+    OFFICIAL_THEME_SOLD_OUT(HttpStatus.CONFLICT, "공식 테마 행사 참가권이 매진되었습니다."),
+    OFFICIAL_THEME_CLOSED(HttpStatus.CONFLICT, "공식 테마 행사 참가권 신청이 종료되었습니다."),
+    OFFICIAL_THEME_TICKET_NOT_FOUND(HttpStatus.NOT_FOUND, "공식 테마 행사 참가권을 찾을 수 없습니다."),
+    OFFICIAL_THEME_TICKET_VERSION_MISMATCH(HttpStatus.CONFLICT, "참가권 상태가 달라졌습니다. 새로 조회한 뒤 다시 시도해주세요."),
+
     // 인증 (AUTH)
     INVALID_TOKEN(HttpStatus.UNAUTHORIZED, "유효하지 않거나 만료된 인증 토큰입니다."),
     UNSUPPORTED_SOCIAL_LOGIN(HttpStatus.BAD_REQUEST, "지원하지 않는 소셜 로그인입니다."),

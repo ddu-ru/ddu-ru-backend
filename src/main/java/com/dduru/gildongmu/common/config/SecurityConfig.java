@@ -5,6 +5,7 @@ import com.dduru.gildongmu.common.jwt.JwtAuthenticationFilter;
 import com.dduru.gildongmu.common.jwt.JwtAccessDeniedHandler;
 import com.dduru.gildongmu.common.jwt.JwtTokenProvider;
 import com.dduru.gildongmu.home.controller.HomeEndpoints;
+import com.dduru.gildongmu.officialtheme.controller.OfficialThemeEventController;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -44,6 +45,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, HomeEndpoints.POPULAR_DESTINATIONS).permitAll()
                         .requestMatchers(HttpMethod.GET, HomeEndpoints.SUPER_HOSTS).permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/destinations/popular").permitAll()
+                        .requestMatchers(HttpMethod.GET, OfficialThemeEventController.BASE_PATH,
+                                OfficialThemeEventController.BASE_PATH + "/*").permitAll()
                         // 게시글 목록 / 상세 조회만 비로그인 허용
                         .requestMatchers(HttpMethod.GET, "/api/v1/posts", "/api/v1/posts/*").permitAll()
                         // 게시글 공유 웹 페이지 및 Android App Link 검증 파일 비로그인 허용
