@@ -58,6 +58,7 @@ public class SecurityConfig {
                         /* Swagger, 정적 리소스, Actuator 권한 설정 */
                         .requestMatchers("/swagger-ui/**", "/v3/api-docs/**", "/swagger-ui.html").permitAll()
                         .requestMatchers("/", "/error", "/favicon.ico", "/webjars/**", "/*.png", "/static/**").permitAll()
+                        .requestMatchers("/actuator/prometheus").hasRole("ADMIN")
                         .requestMatchers("/actuator/**").permitAll()
                         .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
                         .anyRequest().authenticated()
