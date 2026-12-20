@@ -1,5 +1,6 @@
 package com.dduru.gildongmu.profile.dto.response;
 
+import com.dduru.gildongmu.post.dto.response.PublicPostListResponse;
 import com.dduru.gildongmu.profile.domain.Profile;
 import com.dduru.gildongmu.profile.domain.enums.Gender;
 import com.dduru.gildongmu.profile.utils.AgeGroupCalculator;
@@ -28,7 +29,8 @@ public record PublicProfileResponse(
         String joinedYearMonth,
         List<DestinationPreferenceResponse> preferredDestinations,
         @Schema(description = "여행 성향 테스트 미완료 시 null", nullable = true)
-        PublicTravelStyleResponse travelStyle
+        PublicTravelStyleResponse travelStyle,
+        PublicPostListResponse authoredPosts
 ) {
     private static final DateTimeFormatter JOINED_YEAR_MONTH = DateTimeFormatter.ofPattern("yyyy.MM");
 
@@ -36,7 +38,8 @@ public record PublicProfileResponse(
             User user,
             ProfileImageResolver imageResolver,
             LocalDate today,
-            List<DestinationPreferenceResponse> destinations
+            List<DestinationPreferenceResponse> destinations,
+            PublicPostListResponse authoredPosts
     ) {
         Profile profile = user.getProfile();
         return new PublicProfileResponse(
@@ -48,7 +51,8 @@ public record PublicProfileResponse(
                 profile.getGender(),
                 user.getCreatedAt().format(JOINED_YEAR_MONTH),
                 destinations,
-                PublicTravelStyleResponse.from(profile.getAvatar())
+                PublicTravelStyleResponse.from(profile.getAvatar()),
+                authoredPosts
         );
     }
 }
