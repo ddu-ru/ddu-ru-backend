@@ -46,20 +46,24 @@ public class TravelPreferenceService {
 
     @Transactional(readOnly = true)
     public TravelPreferenceResponse getTravelPreferences(Long userId) {
-        List<UserRecommendationDestinationPreference> destinationPreferences =
-                destinationPreferenceRepository.findAllByUserIdWithDestination(userId);
-
-        Map<String, String> countryNameByCode = findCountryNamesByCode(destinationPreferences);
-
-        List<DestinationPreferenceResponse> destinationPreferenceResponses = destinationPreferences.stream()
-                .map(preference -> DestinationPreferenceResponse.from(preference, countryNameByCode))
-                .toList();
-
+        List<DestinationPreferenceResponse> destinationPreferenceResponses = getDestinationPreferences(userId);
         List<AvailableDateResponse> availableDateResponses = availableDateRepository.findAllByUser_Id(userId).stream()
                 .map(AvailableDateResponse::from)
                 .toList();
 
         return new TravelPreferenceResponse(destinationPreferenceResponses, availableDateResponses);
+    }
+
+    @Transactional(readOnly = true)
+    public List<DestinationPreferenceResponse> getDestinationPreferences(Long userId) {
+        List<UserRecommendationDestinationPreference> destinationPreferences =
+                destinationPreferenceRepository.findAllByUserIdWithDestination(userId);
+
+        Map<String, String> countryNameByCode = findCountryNamesByCode(destinationPreferences);
+
+        return destinationPreferences.stream()
+                .map(preference -> DestinationPreferenceResponse.from(preference, countryNameByCode))
+                .toList();
     }
 
     @Transactional

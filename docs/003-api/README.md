@@ -16,6 +16,7 @@ Swagger보다 상세한 설계 배경, 처리 흐름, 테스트 케이스가 필
 | [사용자 차단 API](./011-user-block.md) | 차단·해제와 차단 목록 커서 페이지, 서비스 제한 기준 |
 | [게시글 공유 및 Android App Link 연동 가이드](./012-post-share-android-app-link.md) | 게시글 공유 URL, Android App Link, Sharesheet와 운영 인증서 설정 |
 | [공식 테마 동행 참가권 API](./013-official-theme-events.md) | 배너·공개 행사 조회·선착순 발급 및 취소 |
+| [사용자 공개 프로필 API](./014-public-profile.md) | 공개 프로필, 작성글 첫 페이지와 커서 조회 |
 
 ## 작성 기준
 
