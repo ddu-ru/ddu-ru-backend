@@ -40,15 +40,20 @@ CI가 성공한 `dev` 브랜치 push 또는 수동 실행을 기준으로 Docker
 - `CI - Continuous Integration` workflow가 `dev` 브랜치 push에서 성공
 - `workflow_dispatch` 수동 실행
 
-주요 단계:
+### 배포 대상과 동시 실행
 
-1. AWS credentials 설정
-2. ECR login
-3. Docker image build
-4. ECR에 `${github.sha}`, `latest` tag push
-5. `deploy.sh`, `docker-compose.prod.yml`, `deployment/`을 tar bundle로 패키징
-6. EC2 `~/app`으로 bundle 복사
-7. EC2에서 환경변수 export 후 `deploy.sh` 실행
+- 자동 실행은 같은 저장소에서 성공한 `dev` push CI의 `github.event.workflow_run.head_sha`를 사용합니다. 대상 확인 시 GitHub API로 조회한 현재 `dev` SHA와 다르면 이전 CI로 판단해 배포 작업을 건너뜁니다. 이 경우 대상 확인 단계의 notice와 배포 작업의 skipped 상태를 확인합니다.
+- 수동 실행은 실행자가 선택한 ref의 `github.sha`를 사용하며 최신 `dev`와 비교하지 않습니다. 기존 `ddl_auto` 입력은 유지됩니다.
+- 대상 SHA가 잘못됐거나 브랜치 조회가 실패하면 AWS 인증 전에 중단합니다.
+- 자동·수동 빌드와 배포는 같은 `production-deployment` 그룹에서 한 번에 하나만 실행합니다. 진행 중인 작업은 취소하지 않습니다. 대기 중인 작업은 새 요청으로 교체될 수 있으므로 수동 배포 시 대기열도 확인합니다.
+
+### 배포 순서
+
+1. 확정한 SHA를 `IMAGE_TAG`로 설정하고 해당 커밋을 checkout합니다.
+2. AWS 인증 후 ECR에 로그인합니다.
+3. Docker 이미지를 빌드하고 `IMAGE_TAG`와 `latest` 태그로 ECR에 push합니다.
+4. 같은 checkout의 `deploy.sh`, `docker-compose.prod.yml`, `deployment/`을 묶어 EC2의 `~/app`으로 복사합니다.
+5. EC2에서 동일한 `IMAGE_TAG`를 사용해 `deploy.sh`를 실행합니다.
 
 ---
 
@@ -122,7 +127,6 @@ curl -fs http://localhost:8080/actuator/health/readiness
 
 ## 개선 후보
 
-- CD concurrency 설정.
 - 배포 실패 시 GitHub Actions artifact로 compose logs 자동 수집.
 - 이전 `IMAGE_TAG`를 자동 기록하는 rollback runbook 보강.
 - 운영 `.env`/Secrets 관리 정책 분리.
