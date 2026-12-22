@@ -9,6 +9,7 @@ import com.dduru.gildongmu.s3.enums.S3ImageDirectory;
 import com.dduru.gildongmu.survey.domain.AvatarProfile;
 import com.dduru.gildongmu.survey.domain.enums.AvatarType;
 import com.dduru.gildongmu.survey.repository.AvatarProfileRepository;
+import com.dduru.gildongmu.survey.repository.TravelStyleTagRegistrationRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.stereotype.Service;
@@ -24,6 +25,7 @@ public class AdminAvatarProfileService {
 
     private final AvatarProfileRepository repository;
     private final JsonConverter jsonConverter;
+    private final TravelStyleTagRegistrationRepository tagRegistrationRepository;
     private final AdminAuditService auditService;
     private final S3ImageUrlValidator imageUrlValidator;
 
@@ -56,6 +58,7 @@ public class AdminAvatarProfileService {
         );
 
         AdminAvatarProfileResponse after = AdminAvatarProfileResponse.from(profile, jsonConverter);
+        tagRegistrationRepository.registerNames(after.tags());
         auditService.record(adminUserId, "UPDATE", "AVATAR_PROFILE", profile.getId(), before, after);
         return after;
     }
