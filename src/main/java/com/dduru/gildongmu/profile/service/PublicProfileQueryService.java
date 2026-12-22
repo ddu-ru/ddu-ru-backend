@@ -8,6 +8,7 @@ import com.dduru.gildongmu.profile.dto.response.PublicProfileResponse;
 import com.dduru.gildongmu.profile.exception.ProfileNotFoundException;
 import com.dduru.gildongmu.profile.utils.ProfileImageResolver;
 import com.dduru.gildongmu.recommendation.service.TravelPreferenceService;
+import com.dduru.gildongmu.survey.service.TravelStyleTagQueryService;
 import com.dduru.gildongmu.user.domain.User;
 import com.dduru.gildongmu.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -25,6 +26,7 @@ public class PublicProfileQueryService {
     private final ProfileImageResolver imageResolver;
     private final TravelPreferenceService travelPreferenceService;
     private final TimeProvider timeProvider;
+    private final TravelStyleTagQueryService tagQueryService;
     private final PublicPostQueryService publicPostQueryService;
 
     public PublicProfileResponse retrieve(Long viewerId, Long userId) {
@@ -33,6 +35,7 @@ public class PublicProfileQueryService {
         return PublicProfileResponse.of(
                 user, imageResolver, today,
                 travelPreferenceService.getDestinationPreferences(userId),
+                tagQueryService.getVisibleNames(userId, user.getProfile().getAvatar()),
                 publicPostQueryService.retrieve(viewerId, userId, PublicPostListRequest.firstPage(), today)
         );
     }

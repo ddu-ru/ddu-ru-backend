@@ -8,6 +8,7 @@ import com.dduru.gildongmu.s3.enums.S3ImageDirectory;
 import com.dduru.gildongmu.survey.domain.AvatarProfile;
 import com.dduru.gildongmu.survey.domain.enums.AvatarType;
 import com.dduru.gildongmu.survey.repository.AvatarProfileRepository;
+import com.dduru.gildongmu.survey.repository.TravelStyleTagRegistrationRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -26,6 +27,7 @@ class AdminAvatarProfileServiceTest {
 
     @Mock AvatarProfileRepository repository;
     @Mock JsonConverter jsonConverter;
+    @Mock TravelStyleTagRegistrationRepository tagRegistrationRepository;
     @Mock AdminAuditService auditService;
     @Mock S3ImageUrlValidator imageUrlValidator;
     @InjectMocks AdminAvatarProfileService service;
@@ -52,6 +54,7 @@ class AdminAvatarProfileServiceTest {
         assertThat(result.displayName()).isEqualTo("새 이름");
         assertThat(result.imageUrl()).isEqualTo("https://new");
         assertThat(result.tags()).containsExactly("차분", "계획");
+        verify(tagRegistrationRepository).registerNames(List.of("차분", "계획"));
         verify(auditService).record(org.mockito.ArgumentMatchers.eq(9L), org.mockito.ArgumentMatchers.eq("UPDATE"),
                 org.mockito.ArgumentMatchers.eq("AVATAR_PROFILE"), org.mockito.ArgumentMatchers.eq(1L),
                 org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any());

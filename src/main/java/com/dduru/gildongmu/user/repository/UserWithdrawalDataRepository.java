@@ -13,6 +13,7 @@ public class UserWithdrawalDataRepository {
     private final JdbcTemplate jdbcTemplate;
 
     public void deletePrivateData(Long userId) {
+        jdbcTemplate.update("DELETE FROM user_hidden_travel_style_tags WHERE user_id = ?", userId);
         jdbcTemplate.update("DELETE FROM survey_activity_tags WHERE survey_id IN (SELECT id FROM surveys WHERE user_id = ?)", userId);
         jdbcTemplate.update("DELETE FROM surveys WHERE user_id = ?", userId);
         jdbcTemplate.update("DELETE FROM travel_tendencies WHERE user_id = ?", userId);

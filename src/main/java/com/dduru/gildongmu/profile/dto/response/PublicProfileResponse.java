@@ -39,6 +39,7 @@ public record PublicProfileResponse(
             ProfileImageResolver imageResolver,
             LocalDate today,
             List<DestinationPreferenceResponse> destinations,
+            List<String> visibleTags,
             PublicPostListResponse authoredPosts
     ) {
         Profile profile = user.getProfile();
@@ -51,7 +52,7 @@ public record PublicProfileResponse(
                 profile.getGender(),
                 user.getCreatedAt().format(JOINED_YEAR_MONTH),
                 destinations,
-                PublicTravelStyleResponse.from(profile.getAvatar()),
+                PublicTravelStyleResponse.from(profile.getAvatar(), visibleTags),
                 authoredPosts
         );
     }

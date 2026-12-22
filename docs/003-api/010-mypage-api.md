@@ -10,7 +10,7 @@
 
 - `travelPreferences.destinationPreferences`: 선호 여행지. 도시 항목은 `imageUrl`을 포함하며 설정이 없으면 빈 배열
 - `travelPreferences.availableDates`: 최대 3개의 여행 가능 날짜. 시작일·종료일 오름차순이며 설정이 없으면 빈 배열
-- `travelStyleSummary`: 현재 프로필에 연결된 아바타 성향의 이름, 한줄 설명, 태그
+- `travelStyleSummary`: 현재 프로필에 연결된 아바타 성향의 이름, 한줄 설명, 전체 태그. [태그 공개 설정](./015-travel-style-tags.md)에서 숨긴 항목도 본인에게 표시합니다.
 - 설문을 완료하지 않아 아바타 성향이 없으면 `travelStyleSummary`는 `null`
 
 여행 선호를 수정할 때는 기존 `PATCH /api/v1/users/me/travel-preferences`를 사용합니다.

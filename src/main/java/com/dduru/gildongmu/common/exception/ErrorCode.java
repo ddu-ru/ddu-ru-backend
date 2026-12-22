@@ -60,6 +60,7 @@ public enum ErrorCode {
     NICKNAME_CONTAINS_EMOJI_OR_SYMBOL(HttpStatus.BAD_REQUEST, "닉네임에 이모지 또는 특수 기호는 사용할 수 없습니다."),
 
     // 설문 (SURVEY)
+    TRAVEL_STYLE_TAG_NOT_FOUND(HttpStatus.NOT_FOUND, "여행 스타일 태그를 찾을 수 없습니다."),
     SURVEY_RESULT_NOT_FOUND(HttpStatus.NOT_FOUND, "설문 결과를 찾을 수 없습니다."),
     AVATAR_PROFILE_NOT_FOUND(HttpStatus.NOT_FOUND, "아바타 프로필을 찾을 수 없습니다."),
     SURVEY_ALREADY_COMPLETED(HttpStatus.BAD_REQUEST, "설문조사가 이미 완료된 상태에서는 스킵할 수 없습니다."),
