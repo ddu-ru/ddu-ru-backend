@@ -15,20 +15,56 @@ on:
         default: 'validate'
 
 jobs:
+  resolve-target:
+    name: 배포 커밋 확인
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    if: >
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
+    outputs:
+      sha: ${{ steps.target.outputs.sha }}
+    steps:
+      - name: Select deployment SHA
+        id: target
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TARGET_SHA: ${{ github.event_name == 'workflow_dispatch' && github.sha || github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          if [[ ! "$TARGET_SHA" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::Invalid deployment SHA"
+            exit 1
+          fi
+          if [[ "$GITHUB_EVENT_NAME" == "workflow_run" ]]; then
+            dev_sha=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/dev" --jq '.object.sha')
+            if [[ "$TARGET_SHA" != "$dev_sha" ]]; then
+              echo "::notice::Skipping superseded CI commit $TARGET_SHA (dev: $dev_sha)"
+              exit 0
+            fi
+          fi
+          echo "sha=$TARGET_SHA" >> "$GITHUB_OUTPUT"
+
   build-and-deploy:
     name: 🚀 Build & Deploy
+    needs: resolve-target
+    if: needs.resolve-target.outputs.sha != ''
     concurrency:
       group: production-deployment
       cancel-in-progress: false
     runs-on: ubuntu-latest
-    if: >
-      (github.event_name == 'workflow_dispatch') ||
-      (github.event.workflow_run.conclusion == 'success' &&
-       github.event.workflow_run.event == 'push')
+    env:
+      IMAGE_TAG: ${{ needs.resolve-target.outputs.sha }}
 
     steps:
       - name: 📥 Checkout code
         uses: actions/checkout@v4
+        with:
+          ref: ${{ env.IMAGE_TAG }}
+          persist-credentials: false
 
       - name: 🔧 Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v4
@@ -45,7 +81,6 @@ jobs:
         env:
           ECR_REGISTRY: ${{ secrets.ECR_REGISTRY }}
           ECR_REPOSITORY: ${{ secrets.ECR_REPOSITORY }}
-          IMAGE_TAG: ${{ github.sha }}
         run: |
           echo "Building Docker image..."
           docker build -t "$ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG" -t "$ECR_REGISTRY/$ECR_REPOSITORY:latest" .
@@ -113,7 +148,7 @@ jobs:
             # 기존 환경변수들
             export ECR_REGISTRY=${{ secrets.ECR_REGISTRY }}
             export ECR_REPOSITORY=${{ secrets.ECR_REPOSITORY }}
-            export IMAGE_TAG=${{ github.sha }}
+            export IMAGE_TAG=${{ env.IMAGE_TAG }}
             export AWS_REGION=${{ secrets.AWS_REGION }}
 
             # 배포 스크립트 실행
