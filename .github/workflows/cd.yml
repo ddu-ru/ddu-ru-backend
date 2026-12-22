@@ -17,6 +17,9 @@ on:
 jobs:
   build-and-deploy:
     name: 🚀 Build & Deploy
+    concurrency:
+      group: production-deployment
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     if: >
       (github.event_name == 'workflow_dispatch') ||
