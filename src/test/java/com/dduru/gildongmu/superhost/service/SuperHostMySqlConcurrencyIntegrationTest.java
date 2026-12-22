@@ -6,7 +6,7 @@ import com.dduru.gildongmu.support.concurrency.ConcurrentRequestResult;
 import com.dduru.gildongmu.support.concurrency.ConcurrentRequestStatus;
 import com.dduru.gildongmu.support.mysql.MySqlIntegrationTestSupport;
 import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.RepeatedTest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Import;
 
@@ -22,10 +22,11 @@ class SuperHostMySqlConcurrencyIntegrationTest extends MySqlIntegrationTestSuppo
     @Autowired private SuperHostService superHostService;
     @Autowired private SuperHostMySqlFixtureFactory fixtures;
 
-    @Test
-    @DisplayName("티켓 한 장을 서로 다른 게시글에 동시에 적용해도 한 번만 소비한다")
+    @RepeatedTest(30)
+    @DisplayName("서로 다른 게시글에 티켓 한 장을 동시에 적용하면 한 요청만 성공하고 다른 요청은 티켓 없음으로 종료한다")
     void concurrentApplicationsToDifferentPostsConsumeSingleTicketOnce() {
         var fixture = fixtures.ticket();
+        var postIds = List.of(fixture.firstPostId(), fixture.secondPostId());
 
         var results = ConcurrentRequestRunner.run(
                 List.of(
@@ -35,11 +36,14 @@ class SuperHostMySqlConcurrencyIntegrationTest extends MySqlIntegrationTestSuppo
                 failure -> hasCause(failure, SuperHostTicketNotFoundException.class)
         );
 
+        for (int index = 0; index < results.size(); index++) {
+            var result = results.get(index);
+            System.out.printf("ticket-contention postId=%d status=%s elapsedMicros=%d%n",
+                    postIds.get(index), result.status(), result.elapsed().toNanos() / 1_000);
+        }
         assertThat(results).filteredOn(result -> result.status() == ConcurrentRequestStatus.SUCCESS).hasSize(1);
-        assertThat(results).filteredOn(result -> result.status() != ConcurrentRequestStatus.SUCCESS)
-                .singleElement()
-                .extracting(ConcurrentRequestResult::status)
-                .isIn(ConcurrentRequestStatus.EXPECTED_BUSINESS_CONFLICT, ConcurrentRequestStatus.DEADLOCK);
+        Long successfulPostId = results.get(0).status() == ConcurrentRequestStatus.SUCCESS
+                ? fixture.firstPostId() : fixture.secondPostId();
 
         queryCommitted(() -> {
             assertThat(count("""
@@ -52,9 +56,14 @@ class SuperHostMySqlConcurrencyIntegrationTest extends MySqlIntegrationTestSuppo
                     fixture.ticketId())).isEqualTo(1);
             Long exposedPostId = longValue(
                     "SELECT post_id FROM super_host_exposures WHERE ticket_id = ?", fixture.ticketId());
-            assertThat(exposedPostId).isIn(fixture.firstPostId(), fixture.secondPostId());
+            assertThat(exposedPostId).isEqualTo(successfulPostId);
             return null;
         });
+
+        assertThat(results).extracting(ConcurrentRequestResult::status)
+                .containsExactlyInAnyOrder(
+                        ConcurrentRequestStatus.SUCCESS,
+                        ConcurrentRequestStatus.EXPECTED_BUSINESS_CONFLICT);
     }
 
 }

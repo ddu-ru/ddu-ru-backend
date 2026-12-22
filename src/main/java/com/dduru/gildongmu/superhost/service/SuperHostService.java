@@ -68,8 +68,9 @@ public class SuperHostService {
     public SuperHostApplyResponse applyTicketToPost(Long userId, Long postId) {
         LocalDateTime now = timeProvider.now();
         Post post = getApplicablePostOrThrow(postId, userId, now);
-        endExpiredExposureByPostId(postId, now);
+        // 티켓을 기다리는 요청이 노출 인덱스의 갭 락을 보유하지 않도록 티켓을 먼저 잠근다.
         SuperHostTicket ticket = getUnusedTicketOrThrow(userId);
+        endExpiredExposureByPostId(postId, now);
         LocalDateTime extensionBase = superHostExposureRepository
                 .findLatestActiveEndedAtByPostId(postId, SuperHostExposureStatus.ACTIVE, now)
                 .orElse(now);
