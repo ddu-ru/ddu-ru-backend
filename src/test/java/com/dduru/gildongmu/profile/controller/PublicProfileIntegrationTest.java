@@ -23,6 +23,8 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -37,6 +39,7 @@ import static org.hamcrest.Matchers.nullValue;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.authentication;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -50,6 +53,7 @@ class PublicProfileIntegrationTest {
     private static final String POSTS = "/api/v1/users/{userId}/posts";
 
     @Autowired MockMvc mvc;
+    @Autowired JdbcTemplate jdbc;
     @Autowired EntityManager em;
     @MockitoBean TimeProvider timeProvider;
 
@@ -78,12 +82,26 @@ class PublicProfileIntegrationTest {
                 .descriptionLine1("1").descriptionLine2("2").descriptionLine3("3").tags("[\"private\"]").build();
         em.persist(avatar);
         profile.updateAvatar(avatar);
+        // H2의 JSON 컬럼은 일반 문자열 바인딩 시 배열을 다시 문자열로 감싼다.
+        jdbc.update("UPDATE avatar_profiles SET tags = ? FORMAT JSON WHERE id = ?", avatar.getTags(), avatar.getId());
+        jdbc.update("INSERT INTO travel_style_tags (name, created_at, modified_at) VALUES ('private', NOW(), NOW())");
+        Long tagId = jdbc.queryForObject("SELECT id FROM travel_style_tags WHERE name = 'private'", Long.class);
         Destination paris = new Destination("FR", "프랑스", "파리", "paris.jpg");
         em.persist(paris);
         em.persist(UserRecommendationDestinationPreference.city(author, paris, 2));
         em.persist(UserRecommendationDestinationPreference.city(author, city, 1));
         flushAndClear();
 
+        mvc.perform(asViewer(PROFILE, author.getId()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.travelStyle.tags[0]").value("private"));
+        mvc.perform(patch("/api/v1/users/me/travel-style-tags/{tagId}", tagId)
+                        .with(authentication(new UsernamePasswordAuthenticationToken(
+                                author.getId().toString(), null, List.of())))
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"isVisible\":false}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.isVisible").value(false));
+        flushAndClear();
         mvc.perform(asViewer(PROFILE, author.getId()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.userId").value(author.getId()))
